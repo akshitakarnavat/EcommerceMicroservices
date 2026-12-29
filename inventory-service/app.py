@@ -1,16 +1,15 @@
 
 from flask import Flask, jsonify
+import os
 
 app = Flask(__name__)
 
-# Sample inventory database
 inventory = {
     "laptop": 10,
     "mobile": 15,
     "tablet": 5
 }
 
-# API to check product availability
 @app.route('/inventory/<product>', methods=['GET'])
 def check_inventory(product):
 
@@ -27,4 +26,5 @@ def check_inventory(product):
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5001)
+    port = int(os.environ.get("PORT", 5001))
+    app.run(host='0.0.0.0', port=port)
