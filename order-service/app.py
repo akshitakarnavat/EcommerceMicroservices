@@ -1,11 +1,12 @@
 
 from flask import Flask, request, jsonify
 import requests
+import os
 
 app = Flask(__name__)
 
-# Inventory service address
-INVENTORY_URL = "http://inventory-service:5001"
+# Deployed Inventory Service URL
+INVENTORY_URL = "https://ecommerce-inventory-0ftq.onrender.com"
 
 @app.route('/order', methods=['POST'])
 def place_order():
@@ -15,30 +16,26 @@ def place_order():
     product = data.get('product')
     quantity = data.get('quantity')
 
-    if not product or not isinstance(quantity, int) or quantity <= 0:
+    if not product or not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
         return jsonify({
             "message": "Valid product and positive quantity required"
         }), 400
 
     try:
-        # Synchronous request to Inventory Service
         response = requests.get(
             f"{INVENTORY_URL}/inventory/{product}",
-            timeout=5
+            timeout=30
         )
 
-        # Wait for Inventory Service response
         if response.status_code != 200:
             return jsonify({
                 "message": "Product not found"
             }), 404
 
         inventory_data = response.json()
-
         available = inventory_data["available_quantity"]
 
         if available >= quantity:
-
             return jsonify({
                 "order_status": "Confirmed",
                 "product": product,
@@ -47,7 +44,6 @@ def place_order():
             }), 200
 
         else:
-
             return jsonify({
                 "order_status": "Rejected",
                 "message": "Insufficient stock",
@@ -61,4 +57,5 @@ def place_order():
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host='0.0.0.0', port=port)
